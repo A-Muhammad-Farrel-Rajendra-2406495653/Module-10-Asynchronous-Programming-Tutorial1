@@ -1,0 +1,5 @@
+## Experiment 1.2: Understanding how it works.  
+
+![alt text](image.png)    
+Saat `spawner.spawn` dipanggil, blok kode `async` tidak langsung dieksekusi melainkan hanya dibungkus menjadi sebuah objek tugas `Arc<Task>`. Tugas tersebut kemudian dimasukkan ke dalam antrean channel (ready_queue) agar bisa diproses nanti. Proses memasukkan tugas ke antrean ini bersifat non-blocking, sehingga thread utama langsung melanjutkan eksekusi ke baris berikutnya. Karena program langsung lanjut, baris `println!("Farrel's Komputer: hey hey");` yang berada di thread utama langsung dieksekusi terlebih dahulu.  
+Setelah mencetak "Farrel's Komputer: hey hey" dan menghapus spawner dengan `drop(spawner);`, program baru mengeksekusi fungsi `executor.run()`. Fungsi `executor.run()1 inilah yang bertugas mengambil tugas dari antrean dan mulai memproses (poll) isi blok `async` tersebut. Ketika fungsi executor mulai memproses tugas itulah baris "Farrel's Komputer: howdy!" baru bisa dicetak ke layar. Setelah itu, executor mendeteksi adanya timer yang belum selesai, sehingga harus menunggu dua detik sebelum akhirnya mencetak kata "Farrel's Komputer: done!".
